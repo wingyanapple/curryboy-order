@@ -139,6 +139,12 @@
   .cl-note-in{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:12px;font-family:inherit}
   .cl-hint{font-size:13px;color:var(--muted);line-height:1.6;margin:2px 0 12px}
   .cl-date{font-size:17px;font-weight:900;margin:2px 2px 12px;color:var(--ink)}
+  .cl-dayrow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px;flex-wrap:wrap}
+  .cl-dayrow .d{font-weight:800;font-size:14px;min-width:92px}
+  .cl-dayrow .m{font-size:13px;font-weight:800;border-radius:7px;padding:3px 9px}
+  .cl-dayrow .m.sales{background:#eef6ff;color:#1d6fd6;margin-left:auto}
+  .cl-dayrow .m.exp{background:#fdecec;color:var(--red)}
+  .cl-dayrow .m.bal{background:#eefaf1;color:var(--grn)}
 </style>
 </head>
 <body>
@@ -146,7 +152,7 @@
 <script>
 const API='https://kpjilykqswlogxhjmnwj.supabase.co/functions/v1/admin-api';
 let PW=localStorage.getItem('cb_admin_pw')||'';
-let ST={orders:[],counts:{},sort:'created',err:'',loading:false,tab:'orders',inv:{},slotClosed:{},stats:null,feedback:null,closing:null};
+let ST={orders:[],counts:{},sort:'created',err:'',loading:false,tab:'orders',inv:{},slotClosed:{},stats:null,feedback:null,closing:null,closingStats:[]};
 const SUPPLIERS=['心研','菜','香料','佳定','炳記','安高','合眾','日盛','勁寶','凍肉','其他'];
 const PM_LABEL={cash:'現金支付',pending:'待過數',paid:'已過數'};
 const MENU=[
@@ -205,11 +211,11 @@ function render(){
   const tabs='<div class="tabs">'+
     '<button class="'+(tab==='orders'?'on':'')+'" onclick="setTab(\'orders\')">訂單</button>'+
     '<button class="'+(tab==='pending'?'on':'')+'" onclick="setTab(\'pending\')">未完成'+(npd?'<i class="badge">'+npd+'</i>':'')+'</button>'+
-    '<button class="'+(tab==='closing'?'on':'')+'" onclick="setTab(\'closing\')">埋數</button>'+
     '<button class="'+(tab==='inventory'?'on':'')+'" onclick="setTab(\'inventory\')">庫存</button>'+
     '<button class="'+(tab==='slots'?'on':'')+'" onclick="setTab(\'slots\')">時段</button>'+
     '<button class="'+(tab==='stats'?'on':'')+'" onclick="setTab(\'stats\')">數據</button>'+
-    '<button class="'+(tab==='feedback'?'on':'')+'" onclick="setTab(\'feedback\')">意見</button></div>';
+    '<button class="'+(tab==='feedback'?'on':'')+'" onclick="setTab(\'feedback\')">意見</button>'+
+    '<button class="'+(tab==='closing'?'on':'')+'" onclick="setTab(\'closing\')">埋數</button></div>';
   const bodyHtml=tab==='pending'?renderPending():tab==='closing'?renderClosing():tab==='inventory'?renderInventory():tab==='slots'?renderSlots():tab==='stats'?renderStats():tab==='feedback'?renderFeedback():renderOrders();
   root.innerHTML=top+tabs+'<div class="wrap">'+bodyHtml+'</div>';
   const clk=document.getElementById('clk');if(clk)clk.textContent='自動更新 · '+hhmm(new Date().toISOString());
@@ -289,7 +295,7 @@ function renderInventory(){
 async function loadInventory(){const res=await api('inventory_list');if(res&&res.ok){ST.inv={};(res.statuses||[]).forEach(function(x){ST.inv[x.item_id]=x.status;});render();}}
 async function toggleItem(id,cur){const next=cur==='sold_out'?'available':'sold_out';await api('set_item_status',{item_id:id,status:next});ST.inv[id]=next;render();}
 function setTab(t){ST.tab=t;render();if(t==='inventory')loadInventory();if(t==='slots')loadSlots();if(t==='stats')loadStats();if(t==='feedback')loadFeedback();if(t==='closing')loadClosing();}
-async function loadStats(){const res=await api('stats');if(res&&res.ok){ST.stats=res.stats||null;render();}}
+async function loadStats(){const res=await api('stats');if(res&&res.ok){ST.stats=res.stats||null;}const rc=await api('closing_stats');if(rc&&rc.ok){ST.closingStats=rc.closing_days||[];}render();}
 async function loadFeedback(){const res=await api('feedback_list');if(res&&res.ok){ST.feedback=res.feedback||[];render();}}
 function monthNice(m){const p=String(m||'').split('-');return p[0]+'年'+(p[1]?parseInt(p[1],10):'')+'月';}
 function renderStats(){
@@ -301,7 +307,19 @@ function renderStats(){
     '<div class="kpi"><div class="kv">'+(t.orders||0)+'</div><div class="kl">今日訂單</div></div></div>';
   const days=(s.days||[]).map(function(d){return '<div class="srow"><span>'+dayLabel(d.d+'T12:00:00+08:00')+'</span><span class="sc">'+d.orders+' 單</span><span class="sr">$'+d.revenue+'</span></div>';}).join('')||'<div class="srow"><small>未有記錄</small></div>';
   const months=(s.months||[]).map(function(m){return '<div class="srow mrow"><span>'+monthNice(m.m)+'</span><span class="sc">'+m.orders+' 單</span><span class="sr">$'+m.revenue+'</span></div>';}).join('')||'<div class="srow"><small>未有記錄</small></div>';
-  return kpi+'<h3 class="sh">每日流水</h3>'+days+'<h3 class="sh">月結（逐月流水）</h3>'+months+'<div style="height:20px"></div>';
+  const cs=ST.closingStats||[];
+  const cdays=cs.length?cs.map(function(x){
+    return '<div class="cl-dayrow"><span class="d">'+dayLabel(x.d+'T12:00:00+08:00')+'</span>'+
+      '<span class="m sales">生意 $'+Math.round(+x.sales||0)+'</span>'+
+      '<span class="m exp">支出 $'+Math.round(+x.expense||0)+'</span>'+
+      '<span class="m bal">結餘 $'+Math.round(+x.final||0)+'</span></div>';
+  }).join(''):'<div class="cl-hint" style="margin:0 2px">仲未有埋數記錄。去「埋數」分頁儲存今日埋數，呢度就會逐日列出生意額、支出同現金結餘。</div>';
+  return kpi+
+    '<h3 class="sh">每日總結（埋數）</h3>'+
+    '<div class="cl-hint" style="margin:0 2px 8px">生意額＝網上落單＋雲店POS；支出＝當日全部貨款；結餘＝埋數後實際現金。（今日要儲存咗埋數先會喺度出現）</div>'+
+    cdays+
+    '<h3 class="sh">每日網上流水（落單系統）</h3>'+days+
+    '<h3 class="sh">月結（逐月流水）</h3>'+months+'<div style="height:20px"></div>';
 }
 function renderFeedback(){
   const f=ST.feedback;
@@ -353,7 +371,7 @@ function syncClosingInputs(){var c=ST.closing;if(!c)return;
 function closingCashPay(){return (ST.closing.payments||[]).filter(function(p){return p.method==='cash';}).reduce(function(s,p){return s+(+p.amount||0);},0);}
 function recalcClosing(){
   var c=ST.closing;if(!c)return;
-  var opening=closingNum('cl_open'),pos=closingNum('cl_pos'),wonder=closingNum('cl_wonder');
+  var opening=+c.opening_cash||0,pos=closingNum('cl_pos'),wonder=closingNum('cl_wonder');
   var online=+c.online_sales||0,cashPay=closingCashPay();
   var computed=opening+online+pos-wonder-cashPay;
   var adj=closingNum('cl_adjamt');
@@ -424,7 +442,7 @@ function renderClosing(){
   var adj=+c.adjust_amount||0;
   var final=c.adjust_type==='over'?computed+adj:c.adjust_type==='short'?computed-adj:computed;
   var nice=dayLabel(c.date+'T12:00:00+08:00');
-  var openHint=(c.prev_final==null&&!c.saved)?'<div class="cl-hint">⚠️ 第一次用：請喺上面「上日銀頭」輸入而家舖頭實際現金。之後每日會自動帶返尋日埋數後嘅現金，唔使再輸入。</div>':'';
+  var openHint='<div class="cl-hint">🔒 「上日銀頭」鎖定，唔可以直接改：只會自動 = 尋日埋數後嘅實際現金。想校正返實際銀頭，去下面「對數 → shot 數」調整，調完會流落聽日。</div>';
   var pays=(c.payments||[]).map(function(p){
     return '<div class="cl-pay"><span class="pnm">'+esc(p.supplier)+'</span><span class="pm '+p.method+'">'+(PM_LABEL[p.method]||p.method)+'</span>'+(p.photo_url?'<a href="'+esc(p.photo_url)+'" target="_blank" rel="noopener">睇相</a>':'')+'<span class="pamt">$'+(+p.amount||0)+'</span><button class="pdel" onclick="delClosingPayment('+p.id+')">刪</button></div>';
   }).join('')||'<div class="cl-hint" style="margin:0 0 4px">未加任何貨款</div>';
@@ -436,7 +454,7 @@ function renderClosing(){
       '<div class="cl-fld"><label>相差金額<span class="sub">實際銀頭同上面個數爭幾多</span></label><input id="cl_adjamt" class="cl-in" inputmode="numeric" value="'+(adj||'')+'" oninput="recalcClosing()"></div>'):'';
   return '<div class="cl-date">埋數 · '+nice+'</div>'+
     '<div class="cl-sec"><h4>上日銀頭（舖頭現金）</h4>'+
-      '<div class="cl-fld"><label>上日銀頭<span class="sub">= 尋日埋數後實際現金</span></label><input id="cl_open" class="cl-in" inputmode="numeric" placeholder="0" value="'+(c.opening_cash===''?'':opening)+'" oninput="recalcClosing()"></div>'+
+      '<div class="cl-fld"><label>上日銀頭<span class="sub">🔒 鎖定 · 尋日埋數後自動帶落</span></label><span class="cl-auto">$'+Math.round(opening)+'</span></div>'+
       openHint+'</div>'+
     '<div class="cl-sec"><h4>今日收入</h4>'+
       '<div class="cl-fld"><label>網上落單營業額<span class="sub">系統自動計 · curryboy.hk</span></label><span class="cl-auto">$'+Math.round(online)+'</span></div>'+
