@@ -542,6 +542,10 @@ function hkParts(){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/H
 function hkNowMins(){const p=hkParts();return p.h*60+p.m;}
 /* 落單時間：每日 06:00–20:00（朝早6點就可以落定當天嘅單／揀晏晝時段；20:00 = last order）*/
 function orderingOpen(){const m=hkNowMins();return m>=6*60&&m<20*60;}
+/* 觀塘舖休息日（香港日期 YYYY-MM-DD）：呢幾日全店暫停網上落單。要加／改，直接改下面清單 */
+const CLOSED_DAYS=['2026-12-12','2026-12-19','2026-12-20','2026-12-24','2026-12-25','2026-12-26','2026-12-27'];
+function hkDateStr(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});}catch(e){return '';}}
+function shopClosedToday(){return CLOSED_DAYS.indexOf(hkDateStr())>=0;}
 function slotPassed(t){const p=/(\d{1,2}):(\d{2})/.exec(t);if(!p)return false;const sm=(+p[1])*60+(+p[2]);return sm<hkNowMins();}
 function slotStatus(s){if(s.manual==='closed')return 'full';if(slotPassed(s.time))return 'past';return 'available';}
 /* 「即時」slot：11:00 先推出（廚房開咗先有得即刻整）；6:00–11:00→soon（未推出）；20:00後→past；後台關咗→full；否則 available */
@@ -648,6 +652,7 @@ function addDrink(id,opts){const p=find('drinks',id);const note=opts.join(' ');
 /* ---------- payment (MOCK) ---------- */
 async function payReal(){
   const c=S.checkout;c.err='';c.phoneErr='';
+  if(shopClosedToday()){c.err='今日休息，暫停網上落單，多謝支持！';render();return;}
   if(!orderingOpen()){c.err='唔好意思，而家落唔到單（每日 06:00–20:00 落單，20:00 last order）';render();return;}
   const phone=($('phoneInput')?$('phoneInput').value:'').replace(/\s/g,'');
   if(c.otype===null){c.err='請先揀用餐方式（堂食或外賣）';render();return;}
@@ -773,9 +778,11 @@ function viewHome(){
     return '<div class="cpic" onclick="openCurryPic(\''+c.id+'\')">'+tag+'<img src="'+pic+'" alt="'+c.zh+'" loading="lazy"><div class="cpic-spice"><span class="cpic-lbl">辣度</span>'+sp+'</div></div>';
   }).join('');
   const picks=DB.topPicks.map((p,i)=>'<div class="rrow"><div class="rk">No.'+(i+1)+'</div><div class="rname">'+p+'</div></div>').join('');
+  const closed=shopClosedToday();
+  const restBanner=closed?'<div style="margin:0 0 12px;padding:14px 16px;background:#2a0f0f;border:1px solid #ff8a8a;border-radius:12px;color:#ffd7d7;font-size:14px;line-height:1.6;text-align:center;font-weight:700">今日休息，暫停網上落單<br><span style="font-weight:400;color:#ffb3b3">多謝支持，下次見！</span></div>':'';
   return '<div id="home">'+
     '<div class="home-hero"><div class="hero-top"><div class="hero-logo"></div><div class="hero-sub">預先落單 · 到店自取</div></div>'+
-    '<div class="hero-mid"><button class="big-start" onclick="go(\'menu\')">開始點餐<span>START ORDER</span></button>'+
+    '<div class="hero-mid">'+restBanner+'<button class="big-start"'+(closed?' style="opacity:.55"':'')+' onclick="'+(closed?'toast(\'今日休息，暫停網上落單\')':'go(\'menu\')')+'">開始點餐<span>START ORDER</span></button>'+
     '<button class="fb-btn" onclick="go(\'myorders\')">我的訂單　MY ORDERS</button>'+
     '<button class="fb-btn" onclick="go(\'feedback\')">意見回饋　FEEDBACK</button>'+an+'</div>'+
     '<div class="scrollhint">向下了解更多 ▾</div></div>'+
@@ -958,7 +965,7 @@ function viewCheckout(){
   const nowChip='<div class="'+nowCls+'" '+(nowAvail?'onclick="pickSlot(\'即時\')"':'')+'>即時'+nowLbl+'</div>';
   const timeSlots=DB.slots.map(s=>{const st=slotStatus(s);const on=c.slot===s.time;
     const dis=st!=='available';return '<div class="slot '+(dis?'full':'')+' '+(on?'on':'')+'" '+(dis?'':'onclick="pickSlot(\''+s.time+'\')"')+'>'+s.time+(st==='full'?'<small>已滿</small>':(st==='past'?'<small>已過</small>':''))+'</div>';}).join('');
-  const slotsBox=orderingOpen()?'<div class="slots">'+nowChip+timeSlots+'</div>':'<div class="closed-note">🕐 我哋落單時間 06:00–20:00（20:00 last order）<br>而家暫時未能落單，多謝支持！</div>';
+  const slotsBox=shopClosedToday()?'<div class="closed-note">今日休息，暫停網上落單<br>多謝支持，下次見！</div>':(orderingOpen()?'<div class="slots">'+nowChip+timeSlots+'</div>':'<div class="closed-note">🕐 我哋落單時間 06:00–20:00（20:00 last order）<br>而家暫時未能落單，多謝支持！</div>');
   const total=cartTotal()+(c.utensil||0)*DB.utensilPrice;
   const uNone=c.utensil===0, uHas=c.utensil>0;
   const isDine=c.otype==='堂食', isTake=c.otype==='外賣';
