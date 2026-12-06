@@ -95,6 +95,50 @@
   .pk-far span{font-size:13px;font-weight:800;color:#c26a1b}
   .items .it.uten{font-size:16px;font-weight:800;color:var(--ink);padding:3px 0}
   .tabs .badge{display:inline-block;min-width:15px;margin-left:2px;padding:0 3px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;font-weight:800;line-height:15px;font-style:normal;vertical-align:top}
+  /* 埋數 */
+  .cl-sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .cl-sec h4{font-size:12px;color:var(--muted);margin-bottom:11px;font-weight:800;letter-spacing:.5px}
+  .cl-fld{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .cl-fld:last-child{margin-bottom:0}
+  .cl-fld label{flex:1;font-size:15px;font-weight:700}
+  .cl-fld label .sub{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
+  .cl-in{width:128px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:17px;font-weight:800;text-align:right;color:var(--ink);background:#fff}
+  .cl-auto{min-width:110px;text-align:right;font-size:20px;font-weight:900;color:var(--org)}
+  .cl-pay{display:flex;align-items:center;gap:8px;background:#faf6ee;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:14px}
+  .cl-pay .pnm{font-weight:800}
+  .cl-pay .pm{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .cl-pay .pm.cash{background:#fdecec;color:var(--red)}
+  .cl-pay .pm.pending{background:#fff3e0;color:#c26a1b}
+  .cl-pay .pm.paid{background:#eefaf1;color:var(--grn)}
+  .cl-pay .pamt{margin-left:auto;font-weight:900}
+  .cl-pay a{color:var(--org);font-weight:800;text-decoration:none;font-size:13px}
+  .cl-pay .pdel{border:none;background:#f1ece1;color:var(--muted);border-radius:7px;padding:5px 9px;font-weight:800;font-size:12px}
+  .cl-addform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:11px;border-top:1px dashed var(--line)}
+  .cl-addform select,.cl-addform input{padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;font-weight:700;background:#fff}
+  .cl-addform .amt{width:92px;text-align:right}
+  .cl-add{border:none;background:var(--org);color:#fff;border-radius:9px;padding:10px 15px;font-weight:800;font-size:14px}
+  .cl-file{font-size:12px;color:var(--muted);flex-basis:100%}
+  .cl-sum{font-size:13px;color:var(--muted);text-align:right;margin-top:8px}
+  .cl-sum b{color:var(--red);font-size:15px}
+  .cl-bigbox{background:var(--org);color:#fff;border-radius:14px;padding:16px;text-align:center;margin-bottom:12px}
+  .cl-bigbox .bl{font-size:13px;opacity:.92;font-weight:700}
+  .cl-bigbox .bv{font-size:34px;font-weight:900;margin-top:2px}
+  .cl-bigbox .bf{font-size:11.5px;opacity:.9;margin-top:7px;line-height:1.55}
+  .cl-rec{display:flex;gap:8px;margin:0 0 10px}
+  .cl-rec button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px;font-weight:800;font-size:15px;color:var(--muted)}
+  .cl-rec button.on{background:var(--grn);color:#fff;border-color:var(--grn)}
+  .cl-rec button.on.warn{background:var(--red);border-color:var(--red)}
+  .cl-os{display:flex;gap:8px;margin-bottom:10px}
+  .cl-os button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:800;color:var(--muted)}
+  .cl-os button.on{background:var(--yel);color:#fff;border-color:var(--yel)}
+  .cl-final{background:#eefaf1;border:1.5px solid var(--grn);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px}
+  .cl-final .fl{font-size:13px;color:var(--muted);font-weight:700}
+  .cl-final .fv{font-size:30px;font-weight:900;color:var(--grn)}
+  .cl-final .fn{font-size:12px;color:var(--muted);margin-top:4px}
+  .cl-save{width:100%;border:none;background:var(--org);color:#fff;border-radius:12px;padding:15px;font-weight:900;font-size:17px}
+  .cl-note-in{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:12px;font-family:inherit}
+  .cl-hint{font-size:13px;color:var(--muted);line-height:1.6;margin:2px 0 12px}
+  .cl-date{font-size:17px;font-weight:900;margin:2px 2px 12px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -102,7 +146,9 @@
 <script>
 const API='https://kpjilykqswlogxhjmnwj.supabase.co/functions/v1/admin-api';
 let PW=localStorage.getItem('cb_admin_pw')||'';
-let ST={orders:[],counts:{},sort:'created',err:'',loading:false,tab:'orders',inv:{},slotClosed:{},stats:null,feedback:null};
+let ST={orders:[],counts:{},sort:'created',err:'',loading:false,tab:'orders',inv:{},slotClosed:{},stats:null,feedback:null,closing:null};
+const SUPPLIERS=['心研','菜','香料','佳定','炳記','安高','合眾','日盛','勁寶','凍肉','其他'];
+const PM_LABEL={cash:'現金支付',pending:'待過數',paid:'已過數'};
 const MENU=[
   ['套餐（賣晒可售罄）',[['curryrice','咖喱飯'],['currynoodle','咖喱撈麵'],['soupcurry','湯咖喱']]],
   ['咖喱',[['c_jp','日式咖喱'],['c_butter','牛油咖喱'],['c_king','黑椒咖喱']]],
@@ -129,7 +175,7 @@ async function login(){
   else{PW='';ST.err=(res&&res.error)||'登入失敗';render();}
 }
 function logout(){PW='';localStorage.removeItem('cb_admin_pw');clearInterval(timer);ST={orders:[],counts:{},sort:'created',err:'',loading:false};render();}
-async function refresh(){const res=await api('list');if(res&&res.ok){ST.orders=res.orders||[];ST.pending=res.pending||[];ST.counts=res.counts||{};ST.spend=res.spend||{};render();}else if(res&&res.error==='密碼錯誤'){logout();}}
+async function refresh(){const res=await api('list');if(res&&res.ok){ST.orders=res.orders||[];ST.pending=res.pending||[];ST.counts=res.counts||{};ST.spend=res.spend||{};if(ST.tab!=='closing')render();}else if(res&&res.error==='密碼錯誤'){logout();}}
 function startPoll(){clearInterval(timer);timer=setInterval(refresh,8000);}
 async function setStatus(id,status){await api('set_status',{id,status});refresh();}
 function setSort(s){ST.sort=s;render();}
@@ -159,11 +205,12 @@ function render(){
   const tabs='<div class="tabs">'+
     '<button class="'+(tab==='orders'?'on':'')+'" onclick="setTab(\'orders\')">訂單</button>'+
     '<button class="'+(tab==='pending'?'on':'')+'" onclick="setTab(\'pending\')">未完成'+(npd?'<i class="badge">'+npd+'</i>':'')+'</button>'+
+    '<button class="'+(tab==='closing'?'on':'')+'" onclick="setTab(\'closing\')">埋數</button>'+
     '<button class="'+(tab==='inventory'?'on':'')+'" onclick="setTab(\'inventory\')">庫存</button>'+
     '<button class="'+(tab==='slots'?'on':'')+'" onclick="setTab(\'slots\')">時段</button>'+
     '<button class="'+(tab==='stats'?'on':'')+'" onclick="setTab(\'stats\')">數據</button>'+
     '<button class="'+(tab==='feedback'?'on':'')+'" onclick="setTab(\'feedback\')">意見</button></div>';
-  const bodyHtml=tab==='pending'?renderPending():tab==='inventory'?renderInventory():tab==='slots'?renderSlots():tab==='stats'?renderStats():tab==='feedback'?renderFeedback():renderOrders();
+  const bodyHtml=tab==='pending'?renderPending():tab==='closing'?renderClosing():tab==='inventory'?renderInventory():tab==='slots'?renderSlots():tab==='stats'?renderStats():tab==='feedback'?renderFeedback():renderOrders();
   root.innerHTML=top+tabs+'<div class="wrap">'+bodyHtml+'</div>';
   const clk=document.getElementById('clk');if(clk)clk.textContent='自動更新 · '+hhmm(new Date().toISOString());
 }
@@ -241,7 +288,7 @@ function renderInventory(){
 }
 async function loadInventory(){const res=await api('inventory_list');if(res&&res.ok){ST.inv={};(res.statuses||[]).forEach(function(x){ST.inv[x.item_id]=x.status;});render();}}
 async function toggleItem(id,cur){const next=cur==='sold_out'?'available':'sold_out';await api('set_item_status',{item_id:id,status:next});ST.inv[id]=next;render();}
-function setTab(t){ST.tab=t;render();if(t==='inventory')loadInventory();if(t==='slots')loadSlots();if(t==='stats')loadStats();if(t==='feedback')loadFeedback();}
+function setTab(t){ST.tab=t;render();if(t==='inventory')loadInventory();if(t==='slots')loadSlots();if(t==='stats')loadStats();if(t==='feedback')loadFeedback();if(t==='closing')loadClosing();}
 async function loadStats(){const res=await api('stats');if(res&&res.ok){ST.stats=res.stats||null;render();}}
 async function loadFeedback(){const res=await api('feedback_list');if(res&&res.ok){ST.feedback=res.feedback||[];render();}}
 function monthNice(m){const p=String(m||'').split('-');return p[0]+'年'+(p[1]?parseInt(p[1],10):'')+'月';}
@@ -274,6 +321,149 @@ function renderSlots(){
     '<div class="slotgrid">'+
     '<button class="slotbtn '+(ST.slotClosed['即時']?'closed':'open')+'" onclick="toggleSlot(\'即時\')">即時<small>'+(ST.slotClosed['即時']?'已關':'開放')+'</small></button>'+
     slotTimes().map(function(t){var c=!!ST.slotClosed[t];return '<button class="slotbtn '+(c?'closed':'open')+'" onclick="toggleSlot(\''+t+'\')">'+t+'<small>'+(c?'已關':'開放')+'</small></button>';}).join('')+'</div>';
+}
+// ===== 埋數（每日現金結算）=====
+async function loadClosing(){
+  const date=todayHK();
+  const res=await api('closing_get',{date:date});
+  if(!(res&&res.ok)){toast((res&&res.error)||'載入埋數失敗');return;}
+  const row=res.row;
+  if(row){
+    ST.closing={date:date,saved:true,prev_final:res.prev_final,online_sales:res.online_sales,
+      payments:res.payments||[],
+      opening_cash:+row.opening_cash||0,pos_amount:+row.pos_amount||0,wonder_amount:+row.wonder_amount||0,
+      adjust_type:row.adjust_type||'match',adjust_amount:+row.adjust_amount||0,note:row.note||'',
+      recMode:(row.adjust_type&&row.adjust_type!=='match')?'shot':'match'};
+  }else{
+    ST.closing={date:date,saved:false,prev_final:res.prev_final,online_sales:res.online_sales,
+      payments:res.payments||[],
+      opening_cash:(res.prev_final==null?'':(+res.prev_final||0)),pos_amount:'',wonder_amount:'',
+      adjust_type:'match',adjust_amount:0,note:'',recMode:'match'};
+  }
+  render();
+}
+function closingNum(id){var e=document.getElementById(id);return e?(parseFloat(e.value)||0):0;}
+function syncClosingInputs(){var c=ST.closing;if(!c)return;
+  var o=document.getElementById('cl_open');if(o)c.opening_cash=(o.value===''?'':(parseFloat(o.value)||0));
+  var p=document.getElementById('cl_pos');if(p)c.pos_amount=(p.value===''?'':(parseFloat(p.value)||0));
+  var w=document.getElementById('cl_wonder');if(w)c.wonder_amount=(w.value===''?'':(parseFloat(w.value)||0));
+  var a=document.getElementById('cl_adjamt');if(a)c.adjust_amount=parseFloat(a.value)||0;
+  var n=document.getElementById('cl_note');if(n)c.note=n.value;
+}
+function closingCashPay(){return (ST.closing.payments||[]).filter(function(p){return p.method==='cash';}).reduce(function(s,p){return s+(+p.amount||0);},0);}
+function recalcClosing(){
+  var c=ST.closing;if(!c)return;
+  var opening=closingNum('cl_open'),pos=closingNum('cl_pos'),wonder=closingNum('cl_wonder');
+  var online=+c.online_sales||0,cashPay=closingCashPay();
+  var computed=opening+online+pos-wonder-cashPay;
+  var adj=closingNum('cl_adjamt');
+  var final=c.adjust_type==='over'?computed+adj:c.adjust_type==='short'?computed-adj:computed;
+  var e;
+  e=document.getElementById('cl_computed');if(e)e.textContent='$'+Math.round(computed);
+  e=document.getElementById('cl_final');if(e)e.textContent='$'+Math.round(final);
+  e=document.getElementById('cl_cashpay');if(e)e.textContent='$'+Math.round(cashPay);
+}
+function setRecMode(m){syncClosingInputs();var c=ST.closing;c.recMode=m;if(m==='match'){c.adjust_type='match';c.adjust_amount=0;}else{if(c.adjust_type==='match')c.adjust_type='short';}render();}
+function setOverShort(t){syncClosingInputs();ST.closing.adjust_type=t;render();}
+function compressImage(file,cb){
+  try{
+    var rd=new FileReader();
+    rd.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var w=img.width,h=img.height,M=1280;
+        if(w>h&&w>M){h=Math.round(h*M/w);w=M;}else if(h>=w&&h>M){w=Math.round(w*M/h);h=M;}
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        try{cb(cv.toDataURL('image/jpeg',0.7));}catch(e){cb(null);}
+      };
+      img.onerror=function(){cb(null);};
+      img.src=rd.result;
+    };
+    rd.onerror=function(){cb(null);};
+    rd.readAsDataURL(file);
+  }catch(e){cb(null);}
+}
+async function addClosingPayment(){
+  var c=ST.closing;
+  var sup=document.getElementById('cl_sup').value;
+  var amt=parseFloat(document.getElementById('cl_payamt').value)||0;
+  var method=document.getElementById('cl_method').value;
+  if(!amt){toast('請輸入貨款金額');return;}
+  var fi=document.getElementById('cl_file');var file=fi&&fi.files&&fi.files[0];
+  syncClosingInputs();
+  toast(file?'上載單據相中…':'加入中…');
+  function send(b64){
+    api('closing_add_payment',{date:c.date,supplier:sup,amount:amt,method:method,photo_base64:b64||null}).then(function(res){
+      if(res&&res.ok&&res.payment){c.payments.push(res.payment);toast('已加入貨款');render();}
+      else toast((res&&res.error)||'加入失敗');
+    });
+  }
+  if(file)compressImage(file,send);else send(null);
+}
+async function delClosingPayment(id){
+  if(!confirm('刪除呢筆貨款？'))return;
+  syncClosingInputs();
+  var res=await api('closing_del_payment',{id:id});
+  if(res&&res.ok){ST.closing.payments=(ST.closing.payments||[]).filter(function(p){return p.id!==id;});toast('已刪除');render();}
+  else toast('刪除失敗');
+}
+async function saveClosing(){
+  var c=ST.closing;syncClosingInputs();
+  var res=await api('closing_save',{date:c.date,opening_cash:(+c.opening_cash||0),pos_amount:(+c.pos_amount||0),wonder_amount:(+c.wonder_amount||0),adjust_type:c.adjust_type||'match',adjust_amount:(+c.adjust_amount||0),note:c.note||''});
+  if(res&&res.ok){toast('已儲存今日埋數 · 現金結餘 $'+Math.round(res.final));loadClosing();}
+  else toast((res&&res.error)||'儲存失敗');
+}
+function renderClosing(){
+  var c=ST.closing;
+  if(!c)return '<div class="empty">載入中…</div>';
+  var online=+c.online_sales||0;
+  var cashPay=closingCashPay();
+  var opening=+c.opening_cash||0,pos=+c.pos_amount||0,wonder=+c.wonder_amount||0;
+  var computed=opening+online+pos-wonder-cashPay;
+  var adj=+c.adjust_amount||0;
+  var final=c.adjust_type==='over'?computed+adj:c.adjust_type==='short'?computed-adj:computed;
+  var nice=dayLabel(c.date+'T12:00:00+08:00');
+  var openHint=(c.prev_final==null&&!c.saved)?'<div class="cl-hint">⚠️ 第一次用：請喺上面「上日銀頭」輸入而家舖頭實際現金。之後每日會自動帶返尋日埋數後嘅現金，唔使再輸入。</div>':'';
+  var pays=(c.payments||[]).map(function(p){
+    return '<div class="cl-pay"><span class="pnm">'+esc(p.supplier)+'</span><span class="pm '+p.method+'">'+(PM_LABEL[p.method]||p.method)+'</span>'+(p.photo_url?'<a href="'+esc(p.photo_url)+'" target="_blank" rel="noopener">睇相</a>':'')+'<span class="pamt">$'+(+p.amount||0)+'</span><button class="pdel" onclick="delClosingPayment('+p.id+')">刪</button></div>';
+  }).join('')||'<div class="cl-hint" style="margin:0 0 4px">未加任何貨款</div>';
+  var supOpts=SUPPLIERS.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join('');
+  var recMode=c.recMode||'match';
+  var osHtml=recMode==='shot'?('<div class="cl-os">'+
+      '<button class="'+(c.adjust_type==='short'?'on':'')+'" onclick="setOverShort(\'short\')">少咗</button>'+
+      '<button class="'+(c.adjust_type==='over'?'on':'')+'" onclick="setOverShort(\'over\')">多咗</button></div>'+
+      '<div class="cl-fld"><label>相差金額<span class="sub">實際銀頭同上面個數爭幾多</span></label><input id="cl_adjamt" class="cl-in" inputmode="numeric" value="'+(adj||'')+'" oninput="recalcClosing()"></div>'):'';
+  return '<div class="cl-date">埋數 · '+nice+'</div>'+
+    '<div class="cl-sec"><h4>上日銀頭（舖頭現金）</h4>'+
+      '<div class="cl-fld"><label>上日銀頭<span class="sub">= 尋日埋數後實際現金</span></label><input id="cl_open" class="cl-in" inputmode="numeric" placeholder="0" value="'+(c.opening_cash===''?'':opening)+'" oninput="recalcClosing()"></div>'+
+      openHint+'</div>'+
+    '<div class="cl-sec"><h4>今日收入</h4>'+
+      '<div class="cl-fld"><label>網上落單營業額<span class="sub">系統自動計 · curryboy.hk</span></label><span class="cl-auto">$'+Math.round(online)+'</span></div>'+
+      '<div class="cl-fld"><label>雲店 POS 數<span class="sub">POS 機當日總數（現金＋Wonder）</span></label><input id="cl_pos" class="cl-in" inputmode="numeric" placeholder="0" value="'+(c.pos_amount===''?'':pos)+'" oninput="recalcClosing()"></div>'+
+      '<div class="cl-fld"><label>Wonder 總機數<span class="sub">所有 Wonder 收款（網上＋POS）</span></label><input id="cl_wonder" class="cl-in" inputmode="numeric" placeholder="0" value="'+(c.wonder_amount===''?'':wonder)+'" oninput="recalcClosing()"></div>'+
+    '</div>'+
+    '<div class="cl-sec"><h4>貨款</h4>'+pays+
+      '<div class="cl-sum">現金支付貨款合計：<b id="cl_cashpay">$'+Math.round(cashPay)+'</b></div>'+
+      '<div class="cl-addform">'+
+        '<select id="cl_sup">'+supOpts+'</select>'+
+        '<input id="cl_payamt" class="amt" inputmode="numeric" placeholder="金額">'+
+        '<select id="cl_method"><option value="cash">現金支付</option><option value="pending">待過數</option><option value="paid">已過數</option></select>'+
+        '<button class="cl-add" onclick="addClosingPayment()">加入</button>'+
+        '<label class="cl-file">單據相（影相 / 相簿）：<input id="cl_file" type="file" accept="image/*"></label>'+
+      '</div>'+
+    '</div>'+
+    '<div class="cl-bigbox"><div class="bl">本日現金結餘（系統計）</div><div class="bv" id="cl_computed">$'+Math.round(computed)+'</div>'+
+      '<div class="bf">上日銀頭 ＋ 網上 ＋ POS − Wonder − 現金貨款</div></div>'+
+    '<div class="cl-sec"><h4>對數（同櫃桶實際銀頭夾）</h4>'+
+      '<div class="cl-rec"><button class="'+(recMode==='match'?'on':'')+'" onclick="setRecMode(\'match\')">啱數</button>'+
+        '<button class="'+(recMode==='shot'?'on warn':'')+'" onclick="setRecMode(\'shot\')">對唔到（shot數）</button></div>'+
+      osHtml+
+      '<div class="cl-final"><div class="fl">實際現金（今日埋數後）</div><div class="fv" id="cl_final">$'+Math.round(final)+'</div><div class="fn">呢個數會變成聽日嘅「上日銀頭」</div></div>'+
+    '</div>'+
+    '<textarea id="cl_note" class="cl-note-in" rows="2" placeholder="備註（可選）">'+esc(c.note||'')+'</textarea>'+
+    '<button class="cl-save" onclick="saveClosing()">儲存今日埋數</button>'+
+    '<div style="height:24px"></div>';
 }
 render();
 if(PW)refresh(),startPoll();
