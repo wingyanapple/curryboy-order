@@ -139,7 +139,15 @@
   .cl-note-in{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:12px;font-family:inherit}
   .cl-hint{font-size:13px;color:var(--muted);line-height:1.6;margin:2px 0 12px}
   .cl-date{font-size:17px;font-weight:900;margin:2px 2px 12px;color:var(--ink)}
-  .cl-dayrow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px;flex-wrap:wrap}
+  .cl-nav{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}
+  .cl-nav button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap}
+  .cl-nav input[type=date]{flex:1;min-width:0;padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;font-size:15px;font-weight:700;background:#fff;text-align:center;color:var(--ink)}
+  .cl-badge{font-size:12px;font-weight:800;border-radius:7px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+  .cl-badge.ok{background:#eefaf1;color:var(--grn)}
+  .cl-badge.no{background:#fff3e0;color:#c26a1b}
+  .cl-dayrow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px;flex-wrap:wrap;cursor:pointer}
+  .cl-dayrow:active{background:#faf6ee}
+  .cl-dayrow .go{font-size:13px;color:var(--muted);font-weight:800;margin-left:2px}
   .cl-dayrow .d{font-weight:800;font-size:14px;min-width:92px}
   .cl-dayrow .m{font-size:13px;font-weight:800;border-radius:7px;padding:3px 9px}
   .cl-dayrow .m.sales{background:#eef6ff;color:#1d6fd6;margin-left:auto}
@@ -309,14 +317,14 @@ function renderStats(){
   const months=(s.months||[]).map(function(m){return '<div class="srow mrow"><span>'+monthNice(m.m)+'</span><span class="sc">'+m.orders+' 單</span><span class="sr">$'+m.revenue+'</span></div>';}).join('')||'<div class="srow"><small>未有記錄</small></div>';
   const cs=ST.closingStats||[];
   const cdays=cs.length?cs.map(function(x){
-    return '<div class="cl-dayrow"><span class="d">'+dayLabel(x.d+'T12:00:00+08:00')+'</span>'+
+    return '<div class="cl-dayrow" onclick="openClosingDay(\''+x.d+'\')"><span class="d">'+dayLabel(x.d+'T12:00:00+08:00')+'</span>'+
       '<span class="m sales">生意 $'+Math.round(+x.sales||0)+'</span>'+
       '<span class="m exp">支出 $'+Math.round(+x.expense||0)+'</span>'+
-      '<span class="m bal">結餘 $'+Math.round(+x.final||0)+'</span></div>';
+      '<span class="m bal">結餘 $'+Math.round(+x.final||0)+'</span><span class="go">›</span></div>';
   }).join(''):'<div class="cl-hint" style="margin:0 2px">仲未有埋數記錄。去「埋數」分頁儲存今日埋數，呢度就會逐日列出生意額、支出同現金結餘。</div>';
   return kpi+
     '<h3 class="sh">每日總結（埋數）</h3>'+
-    '<div class="cl-hint" style="margin:0 2px 8px">生意額＝網上落單＋雲店POS；支出＝當日全部貨款；結餘＝埋數後實際現金。（今日要儲存咗埋數先會喺度出現）</div>'+
+    '<div class="cl-hint" style="margin:0 2px 8px">生意額＝網上落單＋雲店POS；支出＝當日全部貨款；結餘＝埋數後實際現金。撳一下任何一日，可以睇返嗰日完整埋數同單據相。（今日要儲存咗埋數先會喺度出現）</div>'+
     cdays+
     '<h3 class="sh">每日網上流水（落單系統）</h3>'+days+
     '<h3 class="sh">月結（逐月流水）</h3>'+months+'<div style="height:20px"></div>';
@@ -341,8 +349,8 @@ function renderSlots(){
     slotTimes().map(function(t){var c=!!ST.slotClosed[t];return '<button class="slotbtn '+(c?'closed':'open')+'" onclick="toggleSlot(\''+t+'\')">'+t+'<small>'+(c?'已關':'開放')+'</small></button>';}).join('')+'</div>';
 }
 // ===== 埋數（每日現金結算）=====
-async function loadClosing(){
-  const date=todayHK();
+async function loadClosing(date){
+  date=date||todayHK();
   const res=await api('closing_get',{date:date});
   if(!(res&&res.ok)){toast((res&&res.error)||'載入埋數失敗');return;}
   const row=res.row;
@@ -360,6 +368,9 @@ async function loadClosing(){
   }
   render();
 }
+function shiftClosingDay(n){if(!ST.closing)return;var d=new Date(ST.closing.date+'T12:00:00+08:00');d.setDate(d.getDate()+n);var ds=d.toLocaleDateString('en-CA',{timeZone:'Asia/Hong_Kong'});if(ds>todayHK()||ds<'2026-12-06')return;loadClosing(ds);}
+function gotoClosingDay(ds){if(!ds)return;if(ds>todayHK())ds=todayHK();if(ds<'2026-12-06')ds='2026-12-06';loadClosing(ds);}
+function openClosingDay(ds){ST.tab='closing';loadClosing(ds);}
 function closingNum(id){var e=document.getElementById(id);return e?(parseFloat(e.value)||0):0;}
 function syncClosingInputs(){var c=ST.closing;if(!c)return;
   var o=document.getElementById('cl_open');if(o)c.opening_cash=(o.value===''?'':(parseFloat(o.value)||0));
@@ -447,12 +458,23 @@ function renderClosing(){
     return '<div class="cl-pay"><span class="pnm">'+esc(p.supplier)+'</span><span class="pm '+p.method+'">'+(PM_LABEL[p.method]||p.method)+'</span>'+(p.photo_url?'<a href="'+esc(p.photo_url)+'" target="_blank" rel="noopener">睇相</a>':'')+'<span class="pamt">$'+(+p.amount||0)+'</span><button class="pdel" onclick="delClosingPayment('+p.id+')">刪</button></div>';
   }).join('')||'<div class="cl-hint" style="margin:0 0 4px">未加任何貨款</div>';
   var supOpts=SUPPLIERS.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join('');
+  var today=todayHK();
+  var isToday=c.date===today;
+  var savedBadge=c.saved?'<span class="cl-badge ok">已儲存</span>':'<span class="cl-badge no">未儲存</span>';
+  var nav='<div class="cl-nav">'+
+    '<button onclick="shiftClosingDay(-1)">‹ 前一日</button>'+
+    '<input type="date" id="cl_date" value="'+c.date+'" min="2026-12-06" max="'+today+'" onchange="gotoClosingDay(this.value)">'+
+    '<button '+(isToday?'disabled style="opacity:.4"':'')+' onclick="shiftClosingDay(1)">後一日 ›</button>'+
+    '</div>';
+  var backfillHint=(!isToday)?'<div class="cl-hint">你而家'+(c.saved?'睇緊':'補緊')+' '+nice+' 嘅數。如果漏咗幾日未埋，<b>由最早嗰日開始逐日補返</b>，個「上日銀頭」先接得啱。</div>':'';
   var recMode=c.recMode||'match';
   var osHtml=recMode==='shot'?('<div class="cl-os">'+
       '<button class="'+(c.adjust_type==='short'?'on':'')+'" onclick="setOverShort(\'short\')">少咗</button>'+
       '<button class="'+(c.adjust_type==='over'?'on':'')+'" onclick="setOverShort(\'over\')">多咗</button></div>'+
       '<div class="cl-fld"><label>相差金額<span class="sub">實際銀頭同上面個數爭幾多</span></label><input id="cl_adjamt" class="cl-in" inputmode="numeric" value="'+(adj||'')+'" oninput="recalcClosing()"></div>'):'';
-  return '<div class="cl-date">埋數 · '+nice+'</div>'+
+  return nav+
+    '<div class="cl-date">埋數 · '+nice+savedBadge+'</div>'+
+    backfillHint+
     '<div class="cl-sec"><h4>上日銀頭（舖頭現金）</h4>'+
       '<div class="cl-fld"><label>上日銀頭<span class="sub">🔒 鎖定 · 尋日埋數後自動帶落</span></label><span class="cl-auto">$'+Math.round(opening)+'</span></div>'+
       openHint+'</div>'+
